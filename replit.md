@@ -89,11 +89,24 @@ This starts both the Express backend and Vite frontend on port 5000.
 
 ## Hologram Setup
 
-The interface is optimized for pyramid hologram reflectors:
-1. Content is displayed normally - the physical hologram pyramid will create the mirror effect
-2. High contrast colors (gold/maroon on dark background)
-3. Glow effects and animations for holographic appearance
-4. Large, readable text with proper letter-spacing
+The application supports dual-monitor setup for hologram displays:
+
+**Main Screen (/)** 
+- Regular interactive interface with chat and controls
+- Shows animated logo when idle
+- User interaction happens here
+
+**Hologram Screen (/hologram)**
+- Dedicated 4-sided pyramid display
+- Pure hologram view with no UI elements
+- Optimized for pyramid reflector: logos on all 4 sides (top, bottom, left 90°, right -90°)
+- High contrast colors (gold/maroon on black background)
+- Glow effects and animations for holographic appearance
+
+**Setup Instructions:**
+1. Open main app on primary monitor for user interaction
+2. Open `/hologram` route on secondary monitor connected to pyramid reflector
+3. The pyramid reflector will create the 3D holographic effect from the 4-sided display
 
 ## Voice Features
 
