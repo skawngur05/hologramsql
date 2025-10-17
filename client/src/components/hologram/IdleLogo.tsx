@@ -8,12 +8,13 @@ interface IdleLogoProps {
 export function IdleLogo({ onActivate }: IdleLogoProps) {
   return (
     <div 
-      className="flex flex-col items-center justify-center h-full p-8 cursor-pointer"
+      className="relative w-full h-full cursor-pointer"
       onClick={onActivate}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => e.key === 'Enter' && onActivate()}
     >
+      <div className="absolute inset-0 flex flex-col items-center justify-center p-8">
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -79,6 +80,7 @@ export function IdleLogo({ onActivate }: IdleLogoProps) {
             className="w-2 h-2 rounded-full bg-[hsl(48,100%,50%)]"
           />
         ))}
+      </div>
       </div>
     </div>
   );
