@@ -24,7 +24,7 @@ export default function Home() {
   const [isIdle, setIsIdle] = useState(true);
   const [idleTimeout, setIdleTimeout] = useState<NodeJS.Timeout | null>(null);
 
-  // Reset to idle after 30 seconds of inactivity
+  // Reset to idle after 5 minutes of inactivity
   const resetIdleTimer = useCallback(() => {
     if (idleTimeout) clearTimeout(idleTimeout);
     setIsIdle(false);
@@ -32,7 +32,7 @@ export default function Home() {
     const timeout = setTimeout(() => {
       setIsIdle(true);
       setMessages([]);
-    }, 30000);
+    }, 300000);
     
     setIdleTimeout(timeout);
   }, [idleTimeout]);

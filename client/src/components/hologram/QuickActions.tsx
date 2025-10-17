@@ -45,8 +45,7 @@ export function QuickActions({ onActionClick }: QuickActionsProps) {
         >
           <Card
             onClick={() => onActionClick(action.question)}
-            className="h-32 cursor-pointer bg-gradient-to-br hover-elevate active-elevate-2 border-[hsl(48,100%,50%)] transition-all"
-            style={{ background: `linear-gradient(to bottom right, ${action.gradient})` }}
+            className={`h-32 cursor-pointer bg-gradient-to-br ${action.gradient} hover-elevate active-elevate-2 border-[hsl(48,100%,50%)] transition-all`}
             data-testid={`button-quick-action-${action.title.toLowerCase()}`}
           >
             <div className="flex flex-col items-center justify-center h-full p-4 text-center">
