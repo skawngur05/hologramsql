@@ -1,9 +1,9 @@
-// Reference: javascript_xai blueprint
+// Groq AI integration
 import OpenAI from "openai";
 
 const openai = new OpenAI({ 
-  baseURL: "https://api.x.ai/v1", 
-  apiKey: process.env.XAI_API_KEY 
+  baseURL: "https://api.groq.com/openai/v1", 
+  apiKey: process.env.GROQ_API_KEY 
 });
 
 // Westmead International School context
@@ -49,7 +49,7 @@ export async function getChatResponse(
     ];
 
     const response = await openai.chat.completions.create({
-      model: "grok-2-1212",
+      model: "llama-3.3-70b-versatile",
       messages,
       temperature: 0.7,
       max_tokens: 500,
@@ -62,7 +62,7 @@ export async function getChatResponse(
 
     return { answer, category };
   } catch (error) {
-    console.error("Grok API error:", error);
+    console.error("Groq API error:", error);
     throw new Error("Failed to get AI response: " + (error as Error).message);
   }
 }

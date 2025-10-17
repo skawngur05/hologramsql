@@ -33,7 +33,7 @@ An AI-powered hologram chatbot kiosk for Westmead International School, featurin
 **Backend:**
 - Node.js + Express
 - PostgreSQL (Neon) database
-- Grok AI (xAI) for intelligent responses
+- Groq AI (Llama 3.3 70B) for intelligent responses
 - WebSocket for real-time hologram sync
 - bcrypt for password hashing
 - express-session for authentication
@@ -74,7 +74,7 @@ An AI-powered hologram chatbot kiosk for Westmead International School, featurin
 ## Environment Variables
 
 - `DATABASE_URL` - PostgreSQL connection string (auto-configured)
-- `XAI_API_KEY` - Grok API key for AI responses
+- `GROQ_API_KEY` - Groq API key for AI responses
 - `SESSION_SECRET` - Secret for session encryption (auto-generated)
 - `NODE_ENV` - development/production
 
