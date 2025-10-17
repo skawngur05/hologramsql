@@ -228,14 +228,6 @@ export default function Hologram() {
         </div>
       </div>
 
-      {/* Instructions overlay (fades when speaking) */}
-      <motion.div
-        animate={{ opacity: isSpeaking ? 0 : 0.6 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 text-center text-[hsl(48,100%,50%)] text-sm pointer-events-none"
-      >
-        <p>Place pyramid hologram reflector on this screen</p>
-        <p className="text-xs mt-1 text-[hsl(45,30%,70%)]">Interact on the main page to see the AI talk</p>
-      </motion.div>
     </div>
   );
 }
