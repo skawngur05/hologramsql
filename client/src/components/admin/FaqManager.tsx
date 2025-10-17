@@ -107,9 +107,19 @@ export function FaqManager() {
         <CardHeader className="flex flex-row items-center justify-between gap-2">
           <CardTitle>FAQ Library</CardTitle>
           <Button
-            onClick={() => {
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              console.log("Add FAQ button clicked");
               setIsCreating(true);
-              resetForm();
+              setSelectedFaq(null);
+              setFormData({
+                question: "",
+                answer: "",
+                category: "general",
+                priority: 0,
+                isActive: true,
+              });
             }}
             size="sm"
             className="bg-[hsl(48,100%,50%)] text-[hsl(0,75%,25%)] hover:bg-[hsl(48,100%,60%)]"
