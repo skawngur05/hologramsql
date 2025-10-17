@@ -27,14 +27,14 @@ export function AvatarDisplay({ isSpeaking, isMuted, onToggleMute }: AvatarDispl
         <div className="absolute -inset-2 rounded-full border-4 border-[hsl(48,100%,50%)] opacity-40" />
 
         {/* Avatar circle */}
-        <div className="relative w-32 h-32 rounded-full bg-gradient-to-br from-[hsl(0,75%,25%)] to-[hsl(0,75%,35%)] border-4 border-[hsl(48,100%,50%)] flex items-center justify-center overflow-hidden">
+        <div className="relative w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-[hsl(0,75%,25%)] to-[hsl(0,75%,35%)] border-4 border-[hsl(48,100%,50%)] flex items-center justify-center overflow-hidden">
           {/* AI Icon */}
           <motion.div
             animate={{
               rotate: isSpeaking ? [0, 5, -5, 0] : 0,
             }}
             transition={{ duration: 0.5, repeat: isSpeaking ? Infinity : 0 }}
-            className="text-5xl font-bold text-[hsl(48,100%,50%)]"
+            className="text-4xl sm:text-5xl font-bold text-[hsl(48,100%,50%)]"
           >
             WIS
           </motion.div>
@@ -68,9 +68,9 @@ export function AvatarDisplay({ isSpeaking, isMuted, onToggleMute }: AvatarDispl
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mt-4 px-4 py-2 rounded-full bg-[hsl(0,75%,25%)] border border-[hsl(48,100%,50%)] backdrop-blur-sm"
+        className="mt-3 sm:mt-4 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[hsl(0,75%,25%)] border border-[hsl(48,100%,50%)] backdrop-blur-sm"
       >
-        <p className="text-sm font-semibold text-[hsl(48,100%,50%)] tracking-wide">
+        <p className="text-xs sm:text-sm font-semibold text-[hsl(48,100%,50%)] tracking-wide">
           WIS AI Assistant
         </p>
       </motion.div>
@@ -80,10 +80,10 @@ export function AvatarDisplay({ isSpeaking, isMuted, onToggleMute }: AvatarDispl
         size="icon"
         variant="ghost"
         onClick={onToggleMute}
-        className="mt-4 text-[hsl(45,30%,98%)] hover:text-[hsl(48,100%,50%)]"
+        className="mt-2 sm:mt-4 text-[hsl(45,30%,98%)] hover:text-[hsl(48,100%,50%)]"
         data-testid="button-toggle-mute"
       >
-        {isMuted ? <VolumeX className="w-6 h-6" /> : <Volume className="w-6 h-6" />}
+        {isMuted ? <VolumeX className="w-5 h-5 sm:w-6 sm:h-6" /> : <Volume className="w-5 h-5 sm:w-6 sm:h-6" />}
       </Button>
     </div>
   );

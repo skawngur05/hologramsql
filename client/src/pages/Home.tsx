@@ -182,7 +182,7 @@ export default function Home() {
         </Button>
       </Link>
 
-      <div className="container mx-auto h-full max-w-5xl px-4 py-8">
+      <div className="container mx-auto h-full max-w-5xl px-2 sm:px-4 py-4 sm:py-8">
         <AnimatePresence mode="wait">
           {isIdle ? (
             <motion.div
@@ -203,7 +203,7 @@ export default function Home() {
               className="h-full flex flex-col"
             >
               {/* Header with Avatar */}
-              <div className="flex-shrink-0 py-6">
+              <div className="flex-shrink-0 py-3 sm:py-6">
                 <AvatarDisplay
                   isSpeaking={isSpeaking}
                   isMuted={isMuted}

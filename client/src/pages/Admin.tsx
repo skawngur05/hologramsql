@@ -70,38 +70,40 @@ export default function Admin() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="border-b border-[hsl(48,100%,50%)] bg-[hsl(0,75%,25%)]">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <img src={logoImage} alt="Westmead" className="h-12" />
+        <div className="container mx-auto px-3 sm:px-6 py-3 sm:py-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0">
+            <div className="flex items-center gap-2 sm:gap-4">
+              <img src={logoImage} alt="Westmead" className="h-10 sm:h-12" />
               <div>
-                <h1 className="text-2xl font-bold font-display text-[hsl(45,30%,98%)]">
+                <h1 className="text-lg sm:text-2xl font-bold font-display text-[hsl(45,30%,98%)]">
                   WIS AI Admin Panel
                 </h1>
-                <p className="text-sm text-[hsl(45,20%,80%)]">
+                <p className="text-xs sm:text-sm text-[hsl(45,20%,80%)]">
                   Manage chatbot queries, FAQs, and users
                 </p>
               </div>
             </div>
-            <div className="flex gap-2">
-              <Link href="/">
+            <div className="flex gap-2 w-full sm:w-auto">
+              <Link href="/" className="flex-1 sm:flex-none">
                 <Button
                   variant="outline"
-                  className="border-[hsl(48,100%,50%)] text-[hsl(45,30%,98%)] hover:bg-[hsl(48,100%,50%)] hover:text-[hsl(0,75%,25%)]"
+                  className="w-full sm:w-auto border-[hsl(48,100%,50%)] text-[hsl(45,30%,98%)] hover:bg-[hsl(48,100%,50%)] hover:text-[hsl(0,75%,25%)] text-sm"
                   data-testid="link-home"
                 >
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Back to Chatbot
+                  <ArrowLeft className="w-4 h-4 sm:mr-2" />
+                  <span className="hidden sm:inline">Back to Chatbot</span>
+                  <span className="sm:hidden">Back</span>
                 </Button>
               </Link>
               <Button
                 variant="outline"
                 onClick={handleLogout}
-                className="border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                className="flex-1 sm:flex-none border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground text-sm"
                 data-testid="button-logout"
               >
-                <LogOut className="w-4 h-4 mr-2" />
-                Logout
+                <LogOut className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Logout</span>
+                <span className="sm:hidden">Exit</span>
               </Button>
             </div>
           </div>
@@ -109,18 +111,19 @@ export default function Admin() {
       </div>
 
       {/* Main Content */}
-      <div className="container mx-auto px-6 py-8">
+      <div className="container mx-auto px-3 sm:px-6 py-4 sm:py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full max-w-md grid-cols-3 mb-8">
-            <TabsTrigger value="queries" className="gap-2" data-testid="tab-queries">
+          <TabsList className="grid w-full max-w-md grid-cols-3 mb-4 sm:mb-8">
+            <TabsTrigger value="queries" className="gap-1 sm:gap-2 text-xs sm:text-sm" data-testid="tab-queries">
               <BarChart3 className="w-4 h-4" />
-              Queries
+              <span className="hidden sm:inline">Queries</span>
+              <span className="sm:hidden">Data</span>
             </TabsTrigger>
-            <TabsTrigger value="faqs" className="gap-2" data-testid="tab-faqs">
+            <TabsTrigger value="faqs" className="gap-1 sm:gap-2 text-xs sm:text-sm" data-testid="tab-faqs">
               <HelpCircle className="w-4 h-4" />
               FAQs
             </TabsTrigger>
-            <TabsTrigger value="users" className="gap-2" data-testid="tab-users">
+            <TabsTrigger value="users" className="gap-1 sm:gap-2 text-xs sm:text-sm" data-testid="tab-users">
               <Users className="w-4 h-4" />
               Users
             </TabsTrigger>

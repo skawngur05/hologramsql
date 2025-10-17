@@ -49,7 +49,7 @@ export function QuickActions({ onActionClick }: QuickActionsProps) {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="grid grid-cols-2 gap-4 p-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4 p-2 sm:p-4">
         {actions.map((action, index) => (
           <motion.div
             key={action.title}
@@ -59,12 +59,12 @@ export function QuickActions({ onActionClick }: QuickActionsProps) {
           >
             <Card
               onClick={() => onActionClick(action.question)}
-              className={`h-32 cursor-pointer bg-gradient-to-br ${action.gradient} hover-elevate active-elevate-2 border-[hsl(48,100%,50%)] transition-all`}
+              className={`h-24 sm:h-32 cursor-pointer bg-gradient-to-br ${action.gradient} hover-elevate active-elevate-2 border-[hsl(48,100%,50%)] transition-all`}
               data-testid={`button-quick-action-${action.title.toLowerCase()}`}
             >
-              <div className="flex flex-col items-center justify-center h-full p-4 text-center">
-                <action.icon className="w-8 h-8 mb-2 text-white" />
-                <h3 className="text-sm font-bold text-white tracking-wide">
+              <div className="flex flex-col items-center justify-center h-full p-2 sm:p-4 text-center">
+                <action.icon className="w-6 h-6 sm:w-8 sm:h-8 mb-1 sm:mb-2 text-white" />
+                <h3 className="text-xs sm:text-sm font-bold text-white tracking-wide">
                   {action.title}
                 </h3>
               </div>
@@ -74,23 +74,23 @@ export function QuickActions({ onActionClick }: QuickActionsProps) {
       </div>
       
       {/* Custom inquiry input */}
-      <div className="border-t-2 border-[hsl(48,100%,50%)] bg-[hsl(0,60%,8%)] p-6 mt-auto relative z-50">
-        <form onSubmit={handleSubmit} className="flex gap-3">
+      <div className="border-t-2 border-[hsl(48,100%,50%)] bg-[hsl(0,60%,8%)] p-3 sm:p-6 mt-auto relative z-50">
+        <form onSubmit={handleSubmit} className="flex gap-2 sm:gap-3">
           <Input
             value={customInput}
             onChange={(e) => setCustomInput(e.target.value)}
             placeholder="Type your question here..."
-            className="flex-1 h-16 bg-[hsl(0,70%,20%)] border-2 border-[hsl(48,100%,50%)] text-[hsl(45,30%,98%)] placeholder:text-[hsl(45,20%,65%)] text-xl px-6 focus-visible:ring-2 focus-visible:ring-[hsl(48,100%,50%)]"
+            className="flex-1 h-12 sm:h-16 bg-[hsl(0,70%,20%)] border-2 border-[hsl(48,100%,50%)] text-[hsl(45,30%,98%)] placeholder:text-[hsl(45,20%,65%)] text-base sm:text-xl px-3 sm:px-6 focus-visible:ring-2 focus-visible:ring-[hsl(48,100%,50%)]"
             data-testid="input-custom-inquiry"
           />
           <Button
             type="submit"
             size="lg"
             disabled={!customInput.trim()}
-            className="h-16 px-8 bg-[hsl(48,100%,50%)] text-[hsl(0,75%,25%)] hover:bg-[hsl(48,100%,60%)] text-lg font-bold"
+            className="h-12 sm:h-16 px-4 sm:px-8 bg-[hsl(48,100%,50%)] text-[hsl(0,75%,25%)] hover:bg-[hsl(48,100%,60%)] text-base sm:text-lg font-bold"
             data-testid="button-send-custom-inquiry"
           >
-            <Send className="w-6 h-6" />
+            <Send className="w-5 h-5 sm:w-6 sm:h-6" />
           </Button>
         </form>
       </div>

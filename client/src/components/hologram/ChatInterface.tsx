@@ -80,7 +80,7 @@ export function ChatInterface({
   return (
     <div className="flex flex-col h-full">
       {/* Messages area */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-4">
+      <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-3 sm:space-y-4">
         <AnimatePresence initial={false}>
           {messages.map((message) => (
             <motion.div
@@ -95,14 +95,14 @@ export function ChatInterface({
             >
               <div
                 className={cn(
-                  "max-w-[80%] rounded-2xl px-4 py-3",
+                  "max-w-[90%] sm:max-w-[80%] rounded-2xl px-3 sm:px-4 py-2 sm:py-3",
                   message.isUser
                     ? "bg-[hsl(0,75%,25%)] text-[hsl(45,30%,98%)]"
                     : "border-2 border-[hsl(48,100%,50%)] bg-transparent backdrop-blur-sm text-[hsl(45,30%,98%)]"
                 )}
               >
                 <motion.p 
-                  className="text-lg font-medium leading-relaxed tracking-wide overflow-hidden"
+                  className="text-sm sm:text-lg font-medium leading-relaxed tracking-wide overflow-hidden"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.5 }}
@@ -154,13 +154,13 @@ export function ChatInterface({
       </div>
 
       {/* Input area */}
-      <div className="border-t border-[hsl(48,100%,50%)] bg-[hsl(0,60%,8%)] p-4">
-        <form onSubmit={handleSubmit} className="flex gap-2">
+      <div className="border-t border-[hsl(48,100%,50%)] bg-[hsl(0,60%,8%)] p-2 sm:p-4">
+        <form onSubmit={handleSubmit} className="flex gap-1.5 sm:gap-2">
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask about admissions, programs, campus..."
-            className="flex-1 bg-[hsl(0,70%,20%)] border-[hsl(48,100%,50%)] text-[hsl(45,30%,98%)] placeholder:text-[hsl(45,20%,65%)] text-lg focus-visible:ring-[hsl(48,100%,50%)]"
+            className="flex-1 bg-[hsl(0,70%,20%)] border-[hsl(48,100%,50%)] text-[hsl(45,30%,98%)] placeholder:text-[hsl(45,20%,65%)] text-sm sm:text-lg focus-visible:ring-[hsl(48,100%,50%)]"
             data-testid="input-chat-message"
           />
           
@@ -170,22 +170,22 @@ export function ChatInterface({
             variant={isListening ? "default" : "outline"}
             onClick={onToggleListening}
             className={cn(
-              "transition-colors",
+              "transition-colors h-9 w-9 sm:h-10 sm:w-10",
               isListening && "bg-[hsl(48,100%,50%)] text-[hsl(0,75%,25%)] animate-pulse"
             )}
             data-testid="button-voice-input"
           >
-            {isListening ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
+            {isListening ? <Mic className="w-4 h-4 sm:w-5 sm:h-5" /> : <MicOff className="w-4 h-4 sm:w-5 sm:h-5" />}
           </Button>
 
           <Button
             type="submit"
             size="icon"
             disabled={!input.trim()}
-            className="bg-[hsl(48,100%,50%)] text-[hsl(0,75%,25%)] hover:bg-[hsl(48,100%,60%)]"
+            className="bg-[hsl(48,100%,50%)] text-[hsl(0,75%,25%)] hover:bg-[hsl(48,100%,60%)] h-9 w-9 sm:h-10 sm:w-10"
             data-testid="button-send-message"
           >
-            <Send className="w-5 h-5" />
+            <Send className="w-4 h-4 sm:w-5 sm:h-5" />
           </Button>
         </form>
       </div>
