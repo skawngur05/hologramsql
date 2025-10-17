@@ -10,7 +10,7 @@ async function seed() {
     
     if (!existingAdmin) {
       // Create default admin user
-      const hashedPassword = await bcrypt.hash("westmead2024", 10);
+      const hashedPassword = await bcrypt.hash("admin123", 10);
       
       await storage.createAdminUser({
         username: "admin",
@@ -22,7 +22,7 @@ async function seed() {
 
       console.log("✓ Default admin user created");
       console.log("  Username: admin");
-      console.log("  Password: westmead2024");
+      console.log("  Password: admin123");
       console.log("  ⚠️  Please change this password after first login!");
     } else {
       console.log("✓ Admin user already exists");

@@ -50,8 +50,8 @@ export function QuickActions({ onActionClick }: QuickActionsProps) {
             data-testid={`button-quick-action-${action.title.toLowerCase()}`}
           >
             <div className="flex flex-col items-center justify-center h-full p-4 text-center">
-              <action.icon className="w-8 h-8 mb-2 text-[hsl(45,30%,98%)]" />
-              <h3 className="text-sm font-bold text-[hsl(45,30%,98%)] tracking-wide">
+              <action.icon className="w-8 h-8 mb-2 text-white" />
+              <h3 className="text-sm font-bold text-white tracking-wide">
                 {action.title}
               </h3>
             </div>
