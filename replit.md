@@ -48,7 +48,7 @@ An AI-powered hologram chatbot kiosk for Westmead International School, featurin
 ## Default Admin Account
 
 **Username:** admin
-**Password:** westmead2024
+**Password:** admin123
 
 ⚠️ **Important:** Change this password immediately after first login!
 
@@ -90,7 +90,7 @@ This starts both the Express backend and Vite frontend on port 5000.
 ## Hologram Setup
 
 The interface is optimized for pyramid hologram reflectors:
-1. All content is horizontally mirrored (`transform: scaleX(-1)`)
+1. Content is displayed normally - the physical hologram pyramid will create the mirror effect
 2. High contrast colors (gold/maroon on dark background)
 3. Glow effects and animations for holographic appearance
 4. Large, readable text with proper letter-spacing
