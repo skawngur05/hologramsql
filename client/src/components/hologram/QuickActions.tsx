@@ -74,23 +74,23 @@ export function QuickActions({ onActionClick }: QuickActionsProps) {
       </div>
       
       {/* Custom inquiry input */}
-      <div className="border-t border-[hsl(48,100%,50%)] bg-[hsl(0,60%,8%)] p-4 mt-auto">
-        <form onSubmit={handleSubmit} className="flex gap-2">
+      <div className="border-t-2 border-[hsl(48,100%,50%)] bg-[hsl(0,60%,8%)] p-6 mt-auto relative z-50">
+        <form onSubmit={handleSubmit} className="flex gap-3">
           <Input
             value={customInput}
             onChange={(e) => setCustomInput(e.target.value)}
-            placeholder="Or type your custom question here..."
-            className="flex-1 bg-[hsl(0,70%,20%)] border-[hsl(48,100%,50%)] text-[hsl(45,30%,98%)] placeholder:text-[hsl(45,20%,65%)] text-lg focus-visible:ring-[hsl(48,100%,50%)]"
+            placeholder="Type your question here..."
+            className="flex-1 h-16 bg-[hsl(0,70%,20%)] border-2 border-[hsl(48,100%,50%)] text-[hsl(45,30%,98%)] placeholder:text-[hsl(45,20%,65%)] text-xl px-6 focus-visible:ring-2 focus-visible:ring-[hsl(48,100%,50%)]"
             data-testid="input-custom-inquiry"
           />
           <Button
             type="submit"
-            size="icon"
+            size="lg"
             disabled={!customInput.trim()}
-            className="bg-[hsl(48,100%,50%)] text-[hsl(0,75%,25%)] hover:bg-[hsl(48,100%,60%)]"
+            className="h-16 px-8 bg-[hsl(48,100%,50%)] text-[hsl(0,75%,25%)] hover:bg-[hsl(48,100%,60%)] text-lg font-bold"
             data-testid="button-send-custom-inquiry"
           >
-            <Send className="w-5 h-5" />
+            <Send className="w-6 h-6" />
           </Button>
         </form>
       </div>

@@ -212,7 +212,7 @@ export default function Home() {
               </div>
 
               {/* Quick Actions or Chat */}
-              <div className="flex-1 flex flex-col min-h-0">
+              <div className="flex-1 flex flex-col min-h-0 relative z-10">
                 {messages.length === 0 ? (
                   <QuickActions onActionClick={handleSendMessage} />
                 ) : (
