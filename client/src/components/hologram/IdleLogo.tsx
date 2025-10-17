@@ -33,7 +33,6 @@ export function IdleLogo({ onActivate }: IdleLogoProps) {
             src={logoImage}
             alt="Westmead International School"
             className="w-64 h-auto relative z-10"
-            style={{ transform: "scaleX(-1)" }} // Mirror for hologram
           />
         </motion.div>
 
@@ -49,7 +48,6 @@ export function IdleLogo({ onActivate }: IdleLogoProps) {
         animate={{ opacity: [0.6, 1, 0.6] }}
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
         className="mt-12 text-xl font-medium text-[hsl(45,30%,98%)] tracking-wide text-center"
-        style={{ transform: "scaleX(-1)" }} // Mirror for hologram
       >
         Ask me anything about Westmead
       </motion.p>
@@ -60,13 +58,12 @@ export function IdleLogo({ onActivate }: IdleLogoProps) {
         animate={{ opacity: [0.4, 0.8, 0.4] }}
         transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
         className="mt-4 text-sm text-[hsl(45,30%,70%)] tracking-wide text-center"
-        style={{ transform: "scaleX(-1)" }} // Mirror for hologram
       >
         Click anywhere to start
       </motion.p>
 
       {/* Pulse indicators */}
-      <div className="flex gap-3 mt-6" style={{ transform: "scaleX(-1)" }}>
+      <div className="flex gap-3 mt-6">
         {[0, 0.2, 0.4].map((delay, i) => (
           <motion.div
             key={i}
