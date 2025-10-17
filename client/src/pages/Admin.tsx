@@ -98,7 +98,7 @@ export default function Admin() {
               <Button
                 variant="outline"
                 onClick={handleLogout}
-                className="flex-1 sm:flex-none border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground text-sm"
+                className="flex-1 sm:flex-none border-[hsl(48,100%,50%)] text-[hsl(48,100%,50%)] hover:bg-[hsl(48,100%,50%)] hover:text-[hsl(0,75%,25%)] text-sm"
                 data-testid="button-logout"
               >
                 <LogOut className="w-4 h-4 sm:mr-2" />
