@@ -25,7 +25,19 @@ function TypewriterText({ text }: { text: string }) {
     setCurrentIndex(0);
   }, [text]);
 
-  return <>{displayedText}</>;
+  // Split text by newlines and render each line
+  const lines = displayedText.split('\n');
+  
+  return (
+    <>
+      {lines.map((line, index) => (
+        <span key={index}>
+          {line}
+          {index < lines.length - 1 && <br />}
+        </span>
+      ))}
+    </>
+  );
 }
 
 interface Message {
