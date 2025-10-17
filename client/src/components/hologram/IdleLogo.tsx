@@ -23,10 +23,10 @@ export function IdleLogo({ onActivate }: IdleLogoProps) {
         {/* Hologram glow effect */}
         <div className="absolute inset-0 blur-3xl bg-gradient-to-r from-[hsl(48,100%,50%)] to-[hsl(0,75%,25%)] opacity-30 animate-pulse-glow" />
         
-        {/* Logo container with rotation */}
+        {/* Logo container with bounce */}
         <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+          animate={{ y: [0, -20, 0] }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
           className="relative"
         >
           <img
