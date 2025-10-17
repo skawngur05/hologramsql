@@ -10,7 +10,7 @@ interface AvatarDisplayProps {
 
 export function AvatarDisplay({ isSpeaking, isMuted, onToggleMute }: AvatarDisplayProps) {
   return (
-    <div className="relative flex flex-col items-center" style={{ transform: "scaleX(-1)" }}>
+    <div className="relative flex flex-col items-center">
       {/* Avatar container with glow */}
       <div className="relative">
         {/* Outer glow ring - pulses when speaking */}

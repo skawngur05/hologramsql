@@ -35,7 +35,7 @@ const actions = [
 
 export function QuickActions({ onActionClick }: QuickActionsProps) {
   return (
-    <div className="grid grid-cols-2 gap-4 p-4" style={{ transform: "scaleX(-1)" }}>
+    <div className="grid grid-cols-2 gap-4 p-4">
       {actions.map((action, index) => (
         <motion.div
           key={action.title}
