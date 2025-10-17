@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { IdleLogo } from "@/components/hologram/IdleLogo";
 import { AvatarDisplay } from "@/components/hologram/AvatarDisplay";
@@ -23,6 +23,38 @@ export default function Home() {
   const [isListening, setIsListening] = useState(false);
   const [isIdle, setIsIdle] = useState(true);
   const [idleTimeout, setIdleTimeout] = useState<NodeJS.Timeout | null>(null);
+  const wsRef = useRef<WebSocket | null>(null);
+
+  // WebSocket connection for hologram sync
+  useEffect(() => {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+    
+    ws.onopen = () => {
+      console.log('WebSocket connected for hologram sync');
+    };
+
+    ws.onerror = (error) => {
+      console.error('WebSocket error:', error);
+    };
+
+    wsRef.current = ws;
+
+    return () => {
+      ws.close();
+    };
+  }, []);
+
+  // Broadcast speaking state to hologram
+  const broadcastToHologram = (speaking: boolean, text?: string) => {
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({
+        type: 'speaking',
+        isSpeaking: speaking,
+        text: text || ''
+      }));
+    }
+  };
 
   // Reset to idle after 5 minutes of inactivity
   const resetIdleTimer = useCallback(() => {
@@ -78,19 +110,26 @@ export default function Home() {
       setMessages((prev) => [...prev, aiMessage]);
       setIsTyping(false);
       setIsSpeaking(true);
+      
+      // Broadcast to hologram that AI is speaking
+      broadcastToHologram(true, data.answer);
 
       // Text-to-speech
       if (!isMuted && 'speechSynthesis' in window) {
         const utterance = new SpeechSynthesisUtterance(data.speechText || data.answer);
         utterance.rate = 0.9;
         utterance.pitch = 1.0;
-        utterance.onend = () => setIsSpeaking(false);
+        utterance.onend = () => {
+          setIsSpeaking(false);
+          broadcastToHologram(false);
+        };
         window.speechSynthesis.speak(utterance);
       } else {
         // If no speech, just show speaking animation for message length
         const duration = Math.min(data.answer.length * 50, 5000);
         setTimeout(() => {
           setIsSpeaking(false);
+          broadcastToHologram(false);
         }, duration);
       }
     } catch (error) {
@@ -113,6 +152,7 @@ export default function Home() {
     if (!isMuted && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       setIsSpeaking(false);
+      broadcastToHologram(false);
     }
   };
 

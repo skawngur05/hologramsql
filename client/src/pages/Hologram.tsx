@@ -1,268 +1,137 @@
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { AvatarDisplay } from "@/components/hologram/AvatarDisplay";
-import { ChatInterface } from "@/components/hologram/ChatInterface";
-import { IdleLogo } from "@/components/hologram/IdleLogo";
-import { useMutation } from "@tanstack/react-query";
-
-interface Message {
-  id: string;
-  text: string;
-  isUser: boolean;
-  timestamp: Date;
-}
-
-interface ChatResponse {
-  answer: string;
-  speechText: string;
-  category: string;
-  queryId: string;
-}
+import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 
 export default function Hologram() {
-  const [isActive, setIsActive] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([]);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
-  const [isListening, setIsListening] = useState(false);
-  
-  const recognitionRef = useRef<any>(null);
-  const synthRef = useRef<SpeechSynthesis | null>(null);
 
-  // Initialize speech synthesis
   useEffect(() => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      synthRef.current = window.speechSynthesis;
-    }
-  }, []);
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+    
+    ws.onopen = () => {
+      console.log('Hologram WebSocket connected');
+    };
 
-  // Initialize speech recognition
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-      
-      if (SpeechRecognition) {
-        const recognition = new SpeechRecognition();
-        recognition.continuous = false;
-        recognition.interimResults = false;
-        recognition.lang = 'en-US';
-
-        recognition.onresult = (event: any) => {
-          const transcript = event.results[0][0].transcript;
-          handleSendMessage(transcript);
-          setIsListening(false);
-        };
-
-        recognition.onerror = (event: any) => {
-          console.error('Speech recognition error:', event.error);
-          setIsListening(false);
-        };
-
-        recognition.onend = () => {
-          setIsListening(false);
-        };
-
-        recognitionRef.current = recognition;
+    ws.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === 'speaking') {
+          setIsSpeaking(data.isSpeaking);
+        }
+      } catch (error) {
+        console.error('WebSocket message error:', error);
       }
-    }
+    };
+
+    ws.onerror = (error) => {
+      console.error('WebSocket error:', error);
+    };
 
     return () => {
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
-      }
+      ws.close();
     };
   }, []);
 
-  const chatMutation = useMutation({
-    mutationFn: async (question: string) => {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question, userType: 'visitor' }),
-      });
+  // Avatar component for hologram
+  const HologramAvatar = ({ rotation }: { rotation: number }) => (
+    <div 
+      className="absolute w-1/3 flex items-center justify-center"
+      style={{
+        transform: `rotate(${rotation}deg)`,
+        transformOrigin: 'center',
+        ...(rotation === 0 && { top: 0, left: '50%', transform: `translateX(-50%) rotate(${rotation}deg)` }),
+        ...(rotation === 180 && { bottom: 0, left: '50%', transform: `translateX(-50%) rotate(${rotation}deg)` }),
+        ...(rotation === -90 && { left: 0, top: '50%', transform: `translateY(-50%) rotate(${rotation}deg)` }),
+        ...(rotation === 90 && { right: 0, top: '50%', transform: `translateY(-50%) rotate(${rotation}deg)` })
+      }}
+    >
+      <div className="relative">
+        {/* Outer glow ring - pulses when speaking */}
+        <motion.div
+          animate={{
+            scale: isSpeaking ? [1, 1.2, 1] : 1,
+            opacity: isSpeaking ? [0.4, 0.8, 0.4] : 0.2,
+          }}
+          transition={{ duration: 0.8, repeat: isSpeaking ? Infinity : 0 }}
+          className="absolute -inset-6 rounded-full bg-gradient-to-r from-[hsl(48,100%,50%)] to-[hsl(0,75%,28%)] blur-2xl"
+        />
 
-      if (!response.ok) {
-        throw new Error('Failed to get response');
-      }
+        {/* Avatar circle */}
+        <div className="relative w-32 h-32 rounded-full bg-gradient-to-br from-[hsl(0,75%,25%)] to-[hsl(0,75%,35%)] border-4 border-[hsl(48,100%,50%)] flex items-center justify-center overflow-hidden">
+          {/* AI Icon */}
+          <motion.div
+            animate={{
+              rotate: isSpeaking ? [0, 5, -5, 0] : 0,
+            }}
+            transition={{ duration: 0.5, repeat: isSpeaking ? Infinity : 0 }}
+            className="text-5xl font-bold text-[hsl(48,100%,50%)]"
+          >
+            WIS
+          </motion.div>
 
-      return response.json() as Promise<ChatResponse>;
-    },
-    onSuccess: (data) => {
-      const aiMessage: Message = {
-        id: data.queryId,
-        text: data.answer,
-        isUser: false,
-        timestamp: new Date(),
-      };
-      
-      setMessages(prev => [...prev, aiMessage]);
+          {/* Speaking wave effect */}
+          {isSpeaking && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.3 }}
+              className="absolute inset-0 bg-[hsl(48,100%,50%)]"
+            />
+          )}
+        </div>
 
-      // Speak the response if not muted
-      if (!isMuted && synthRef.current) {
-        speakText(data.speechText);
-      }
-    },
-    onError: (error) => {
-      console.error('Chat error:', error);
-      const errorMessage: Message = {
-        id: Date.now().toString(),
-        text: "I'm sorry, I encountered an error. Please try again.",
-        isUser: false,
-        timestamp: new Date(),
-      };
-      setMessages(prev => [...prev, errorMessage]);
-    },
-  });
-
-  const speakText = (text: string) => {
-    if (!synthRef.current) return;
-
-    // Cancel any ongoing speech
-    synthRef.current.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 1.0;
-    utterance.pitch = 1.0;
-    utterance.volume = 1.0;
-
-    utterance.onstart = () => setIsSpeaking(true);
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-
-    synthRef.current.speak(utterance);
-  };
-
-  const handleSendMessage = (text: string) => {
-    if (!text.trim()) return;
-
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      text,
-      isUser: true,
-      timestamp: new Date(),
-    };
-
-    setMessages(prev => [...prev, userMessage]);
-    chatMutation.mutate(text);
-  };
-
-  const handleToggleMute = () => {
-    setIsMuted(prev => {
-      const newMuted = !prev;
-      if (newMuted && synthRef.current) {
-        synthRef.current.cancel();
-        setIsSpeaking(false);
-      }
-      return newMuted;
-    });
-  };
-
-  const handleToggleListening = () => {
-    if (!recognitionRef.current) {
-      alert('Speech recognition is not supported in your browser. Please use Chrome or Edge.');
-      return;
-    }
-
-    if (isListening) {
-      recognitionRef.current.stop();
-      setIsListening(false);
-    } else {
-      recognitionRef.current.start();
-      setIsListening(true);
-    }
-  };
-
-  const handleActivate = () => {
-    setIsActive(true);
-    
-    // Welcome message
-    const welcomeMessage: Message = {
-      id: 'welcome',
-      text: "Hello! I'm the WIS AI Assistant. I'm here to help you learn about Westmead International School. You can ask me about admissions, programs, campus facilities, scholarships, and more!",
-      isUser: false,
-      timestamp: new Date(),
-    };
-    
-    setMessages([welcomeMessage]);
-
-    if (!isMuted && synthRef.current) {
-      speakText("Hello! I'm the WIS AI Assistant. How can I help you today?");
-    }
-  };
+        {/* Scanning line */}
+        {isSpeaking && (
+          <div className="absolute inset-0 overflow-hidden rounded-full pointer-events-none">
+            <motion.div
+              animate={{ y: ["-100%", "200%"] }}
+              transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
+              className="h-1 w-full bg-gradient-to-r from-transparent via-[hsl(48,100%,70%)] to-transparent"
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
 
   return (
-    <div className="relative w-full h-screen bg-[hsl(0,60%,8%)] overflow-hidden">
-      <AnimatePresence mode="wait">
-        {!isActive ? (
-          <motion.div
-            key="idle"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            className="absolute inset-0"
-          >
-            <IdleLogo onActivate={handleActivate} />
+    <div className="relative w-full h-screen bg-black overflow-hidden">
+      {/* 4-sided hologram pyramid layout */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="relative w-full h-full max-w-[100vh] max-h-[100vh]">
+          {/* Top - 0 degrees */}
+          <HologramAvatar rotation={0} />
+          
+          {/* Bottom - 180 degrees */}
+          <HologramAvatar rotation={180} />
+          
+          {/* Left - 90 degrees counterclockwise */}
+          <HologramAvatar rotation={-90} />
+          
+          {/* Right - 90 degrees clockwise */}
+          <HologramAvatar rotation={90} />
+
+          {/* Center glow effect when speaking */}
+          {isSpeaking && (
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1, duration: 0.8 }}
-              className="absolute bottom-12 left-1/2 -translate-x-1/2 text-center"
-            >
-              <p className="text-[hsl(48,100%,50%)] text-lg sm:text-2xl font-semibold mb-2">
-                Touch to Activate
-              </p>
-              <p className="text-[hsl(45,30%,70%)] text-sm sm:text-base">
-                Ask me anything about Westmead International School
-              </p>
-            </motion.div>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="active"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ duration: 0.5 }}
-            className="absolute inset-0 flex flex-col"
-          >
-            {/* Header with Avatar */}
-            <div className="flex-shrink-0 flex items-center justify-center py-6 sm:py-8 border-b border-[hsl(48,100%,50%)]">
-              <AvatarDisplay
-                isSpeaking={isSpeaking}
-                isMuted={isMuted}
-                onToggleMute={handleToggleMute}
-              />
-            </div>
-
-            {/* Chat Interface */}
-            <div className="flex-1 overflow-hidden">
-              <ChatInterface
-                messages={messages}
-                onSendMessage={handleSendMessage}
-                isTyping={chatMutation.isPending}
-                isListening={isListening}
-                onToggleListening={handleToggleListening}
-              />
-            </div>
-
-            {/* Back to idle button */}
-            <button
-              onClick={() => {
-                setIsActive(false);
-                setMessages([]);
-                if (synthRef.current) {
-                  synthRef.current.cancel();
-                }
-                setIsSpeaking(false);
+              animate={{
+                scale: [1, 1.5, 1],
+                opacity: [0.1, 0.3, 0.1],
               }}
-              className="absolute top-4 right-4 px-4 py-2 bg-[hsl(0,75%,25%)] text-[hsl(48,100%,50%)] rounded-lg border border-[hsl(48,100%,50%)] hover:bg-[hsl(0,75%,30%)] transition-colors"
-            >
-              Exit
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              transition={{ duration: 1.5, repeat: Infinity }}
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-[hsl(48,100%,50%)] blur-3xl"
+            />
+          )}
+        </div>
+      </div>
+
+      {/* Instructions overlay (fades when speaking) */}
+      <motion.div
+        animate={{ opacity: isSpeaking ? 0 : 0.6 }}
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 text-center text-[hsl(48,100%,50%)] text-sm"
+      >
+        <p>Place pyramid hologram reflector on this screen</p>
+        <p className="text-xs mt-1 text-[hsl(45,30%,70%)]">Interact on the main page to see the hologram talk</p>
+      </motion.div>
     </div>
   );
 }
