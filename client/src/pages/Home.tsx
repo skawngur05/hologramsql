@@ -175,10 +175,10 @@ export default function Home() {
         <Button
           size="icon"
           variant="ghost"
-          className="absolute top-4 right-4 z-50 text-[hsl(45,30%,98%)] hover:text-[hsl(48,100%,50%)]"
+          className="absolute top-6 right-6 z-50 text-[hsl(48,100%,50%)] hover:text-[hsl(48,100%,70%)] hover:bg-[hsl(48,100%,50%)]/10 transition-colors"
           data-testid="link-admin"
         >
-          <Settings className="w-5 h-5" />
+          <Settings className="w-6 h-6" />
         </Button>
       </Link>
 
