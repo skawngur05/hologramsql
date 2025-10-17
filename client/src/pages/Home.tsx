@@ -192,7 +192,7 @@ export default function Home() {
               exit={{ opacity: 0 }}
               className="h-full"
             >
-              <IdleLogo />
+              <IdleLogo onActivate={resetIdleTimer} />
             </motion.div>
           ) : (
             <motion.div

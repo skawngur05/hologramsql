@@ -1,9 +1,19 @@
 import { motion } from "framer-motion";
 import logoImage from "@assets/image_1760701271607.png";
 
-export function IdleLogo() {
+interface IdleLogoProps {
+  onActivate: () => void;
+}
+
+export function IdleLogo({ onActivate }: IdleLogoProps) {
   return (
-    <div className="flex flex-col items-center justify-center h-full p-8">
+    <div 
+      className="flex flex-col items-center justify-center h-full p-8 cursor-pointer"
+      onClick={onActivate}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === 'Enter' && onActivate()}
+    >
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -42,6 +52,17 @@ export function IdleLogo() {
         style={{ transform: "scaleX(-1)" }} // Mirror for hologram
       >
         Ask me anything about Westmead
+      </motion.p>
+
+      {/* Click hint */}
+      <motion.p
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: [0.4, 0.8, 0.4] }}
+        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+        className="mt-4 text-sm text-[hsl(45,30%,70%)] tracking-wide text-center"
+        style={{ transform: "scaleX(-1)" }} // Mirror for hologram
+      >
+        Click anywhere to start
       </motion.p>
 
       {/* Pulse indicators */}
