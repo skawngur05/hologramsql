@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Volume2, VolumeX } from "lucide-react";
+import { Speaker, VolumeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface AvatarDisplayProps {
@@ -83,7 +83,7 @@ export function AvatarDisplay({ isSpeaking, isMuted, onToggleMute }: AvatarDispl
         className="mt-4 text-[hsl(45,30%,98%)] hover:text-[hsl(48,100%,50%)]"
         data-testid="button-toggle-mute"
       >
-        {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+        {isMuted ? <VolumeOff className="w-6 h-6" /> : <Speaker className="w-6 h-6" />}
       </Button>
     </div>
   );

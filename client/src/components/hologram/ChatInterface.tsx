@@ -5,6 +5,29 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
+function TypewriterText({ text }: { text: string }) {
+  const [displayedText, setDisplayedText] = useState("");
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    if (currentIndex < text.length) {
+      const timeout = setTimeout(() => {
+        setDisplayedText(prev => prev + text[currentIndex]);
+        setCurrentIndex(prev => prev + 1);
+      }, 30); // Adjust speed here (lower = faster)
+      
+      return () => clearTimeout(timeout);
+    }
+  }, [currentIndex, text]);
+
+  useEffect(() => {
+    setDisplayedText("");
+    setCurrentIndex(0);
+  }, [text]);
+
+  return <>{displayedText}</>;
+}
+
 interface Message {
   id: string;
   text: string;
@@ -66,9 +89,18 @@ export function ChatInterface({
                     : "border-2 border-[hsl(48,100%,50%)] bg-transparent backdrop-blur-sm text-[hsl(45,30%,98%)]"
                 )}
               >
-                <p className="text-lg font-medium leading-relaxed tracking-wide">
-                  {message.text}
-                </p>
+                <motion.p 
+                  className="text-lg font-medium leading-relaxed tracking-wide overflow-hidden"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.5 }}
+                >
+                  {!message.isUser ? (
+                    <TypewriterText text={message.text} />
+                  ) : (
+                    message.text
+                  )}
+                </motion.p>
                 <p className="text-xs opacity-60 mt-1">
                   {message.timestamp.toLocaleTimeString()}
                 </p>
