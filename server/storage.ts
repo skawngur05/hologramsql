@@ -1,20 +1,18 @@
-// Reference: javascript_database blueprint
+// Reference: MySQL database storage
 import { 
   adminUsers, 
   queries, 
-  faqs, 
-  sessions,
+  faqs,
   type AdminUser, 
   type InsertAdminUser,
   type Query,
   type InsertQuery,
   type Faq,
-  type InsertFaq,
-  type Session,
-  type InsertSession
+  type InsertFaq
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
+import { randomUUID } from "crypto";
 
 export interface IStorage {
   // Admin Users
@@ -36,11 +34,6 @@ export interface IStorage {
   getFaqById(id: string): Promise<Faq | undefined>;
   updateFaq(id: string, data: Partial<Faq>): Promise<Faq | undefined>;
   deleteFaq(id: string): Promise<void>;
-
-  // Sessions
-  createSession(session: InsertSession): Promise<Session>;
-  getSessionById(id: string): Promise<Session | undefined>;
-  updateSession(id: string, data: Partial<Session>): Promise<Session | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -56,10 +49,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createAdminUser(insertUser: InsertAdminUser): Promise<AdminUser> {
-    const [user] = await db
-      .insert(adminUsers)
-      .values(insertUser)
-      .returning();
+    const id = randomUUID();
+    const userWithId = { ...insertUser, id };
+    await db.insert(adminUsers).values(userWithId);
+    const [user] = await db.select().from(adminUsers).where(eq(adminUsers.id, id));
     return user;
   }
 
@@ -73,10 +66,10 @@ export class DatabaseStorage implements IStorage {
 
   // Queries
   async createQuery(insertQuery: InsertQuery): Promise<Query> {
-    const [query] = await db
-      .insert(queries)
-      .values(insertQuery)
-      .returning();
+    const id = randomUUID();
+    const queryWithId = { ...insertQuery, id };
+    await db.insert(queries).values(queryWithId);
+    const [query] = await db.select().from(queries).where(eq(queries.id, id));
     return query;
   }
 
@@ -91,10 +84,10 @@ export class DatabaseStorage implements IStorage {
 
   // FAQs
   async createFaq(insertFaq: InsertFaq): Promise<Faq> {
-    const [faq] = await db
-      .insert(faqs)
-      .values(insertFaq)
-      .returning();
+    const id = randomUUID();
+    const faqWithId = { ...insertFaq, id };
+    await db.insert(faqs).values(faqWithId);
+    const [faq] = await db.select().from(faqs).where(eq(faqs.id, id));
     return faq;
   }
 
@@ -112,39 +105,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateFaq(id: string, data: Partial<Faq>): Promise<Faq | undefined> {
-    const [faq] = await db
+    await db
       .update(faqs)
       .set({ ...data, updatedAt: new Date() })
-      .where(eq(faqs.id, id))
-      .returning();
+      .where(eq(faqs.id, id));
+    const [faq] = await db.select().from(faqs).where(eq(faqs.id, id));
     return faq || undefined;
   }
 
   async deleteFaq(id: string): Promise<void> {
     await db.delete(faqs).where(eq(faqs.id, id));
-  }
-
-  // Sessions
-  async createSession(insertSession: InsertSession): Promise<Session> {
-    const [session] = await db
-      .insert(sessions)
-      .values(insertSession)
-      .returning();
-    return session;
-  }
-
-  async getSessionById(id: string): Promise<Session | undefined> {
-    const [session] = await db.select().from(sessions).where(eq(sessions.id, id));
-    return session || undefined;
-  }
-
-  async updateSession(id: string, data: Partial<Session>): Promise<Session | undefined> {
-    const [session] = await db
-      .update(sessions)
-      .set(data)
-      .where(eq(sessions.id, id))
-      .returning();
-    return session || undefined;
   }
 }
 

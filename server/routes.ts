@@ -99,6 +99,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         responseTime,
       });
 
+      // Broadcast new query to admin clients for real-time updates
+      broadcastToAdmins({
+        type: 'new_query',
+        query: query
+      });
+
       // Prepare text for speech
       const speechText = prepareTextForSpeech(answer);
 
@@ -234,8 +240,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   const httpServer = createServer(app);
 
-  // WebSocket server for real-time hologram sync
+  // WebSocket server for real-time hologram sync and admin updates
   const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  
+  // Track admin clients for real-time updates
+  const adminClients = new Set<WebSocket>();
+
+  // Function to broadcast to admin clients
+  function broadcastToAdmins(data: any) {
+    adminClients.forEach((client) => {
+      if (client.readyState === WebSocket.OPEN) {
+        try {
+          client.send(JSON.stringify(data));
+        } catch (error) {
+          console.error('Error broadcasting to admin:', error);
+          adminClients.delete(client);
+        }
+      } else {
+        adminClients.delete(client);
+      }
+    });
+  }
 
   wss.on('connection', (ws) => {
     console.log('WebSocket client connected');
@@ -243,6 +268,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     ws.on('message', (message) => {
       try {
         const data = JSON.parse(message.toString());
+        
+        // Handle admin subscription for real-time updates
+        if (data.type === 'admin_subscribe') {
+          adminClients.add(ws);
+          console.log('Admin client subscribed for real-time updates');
+          return;
+        }
         
         // Broadcast to all connected clients (for hologram sync)
         wss.clients.forEach((client) => {
@@ -257,6 +289,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     ws.on('close', () => {
       console.log('WebSocket client disconnected');
+      adminClients.delete(ws);
     });
   });
 

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { MessageSquare, Clock, TrendingUp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,9 +9,53 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Query } from "@shared/schema";
 
 export function QueryDashboard() {
+  const [isConnected, setIsConnected] = useState(false);
+  const queryClient = useQueryClient();
+  
   const { data: queries, isLoading } = useQuery<Query[]>({
     queryKey: ["/api/admin/queries"],
   });
+
+  // WebSocket connection for real-time updates
+  useEffect(() => {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}/ws`;
+    const ws = new WebSocket(wsUrl);
+
+    ws.onopen = () => {
+      console.log('WebSocket connected for admin dashboard');
+      setIsConnected(true);
+      // Subscribe to admin updates
+      ws.send(JSON.stringify({ type: 'admin_subscribe' }));
+    };
+
+    ws.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === 'new_query') {
+          console.log('New query received:', data.query);
+          // Invalidate queries to refetch the latest data
+          queryClient.invalidateQueries({ queryKey: ["/api/admin/queries"] });
+        }
+      } catch (error) {
+        console.error('Error parsing WebSocket message:', error);
+      }
+    };
+
+    ws.onclose = () => {
+      console.log('WebSocket disconnected');
+      setIsConnected(false);
+    };
+
+    ws.onerror = (error) => {
+      console.error('WebSocket error:', error);
+      setIsConnected(false);
+    };
+
+    return () => {
+      ws.close();
+    };
+  }, [queryClient]);
 
   const totalQueries = queries?.length || 0;
   const avgResponseTime = queries?.length
@@ -90,7 +134,15 @@ export function QueryDashboard() {
       {/* Queries Table */}
       <Card className="border-[hsl(48,100%,50%)]">
         <CardHeader>
-          <CardTitle>Recent Queries</CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle>Recent Queries</CardTitle>
+            <div className="flex items-center gap-2">
+              <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-500' : 'bg-red-500'}`} />
+              <span className="text-xs text-muted-foreground">
+                {isConnected ? 'Live updates' : 'Disconnected'}
+              </span>
+            </div>
+          </div>
         </CardHeader>
         <CardContent>
           <ScrollArea className="h-[500px]">

@@ -1,15 +1,17 @@
 import { Request, Response, NextFunction } from "express";
 import session from "express-session";
-import connectPgSimple from "connect-pg-simple";
-import { pool } from "./db";
+import MySQLStore from "express-mysql-session";
 
-const PgSession = connectPgSimple(session);
+const MySQLStoreConstructor = MySQLStore(session);
 
 // Session configuration
 export const sessionMiddleware = session({
-  store: new PgSession({
-    pool,
-    createTableIfMissing: true,
+  store: new MySQLStoreConstructor({
+    host: process.env.DATABASE_HOST || 'localhost',
+    port: parseInt(process.env.DATABASE_PORT || '3306'),
+    user: process.env.DATABASE_USER || 'root',
+    password: process.env.DATABASE_PASSWORD || '',
+    database: process.env.DATABASE_NAME || 'hologram',
   }),
   secret: process.env.SESSION_SECRET || "westmead-hologram-secret-key-2024",
   resave: false,
